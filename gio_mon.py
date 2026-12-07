@@ -1,11 +1,10 @@
-"""Giỏ món GrabFood, lưu bằng mảng động tự cài."""
 class Basket:
-    # Giỏ món GrabFood, lưu bằng mảng động tự cài (Lesson 04). moves đếm tham chiếu đã dịch, checks đếm lượt so sánh.
     def __init__(self, items=()):
         self._capacity = max(1, len(items))
         self._size = 0
         self._data = [None] * self._capacity
         self.moves = self.checks = 0
+
         for item in items:
             self._data[self._size] = item
             self._size += 1
@@ -24,29 +23,41 @@ class Basket:
         return index
 
     def pop(self, index=-1):
-        # Lấy và xóa món tại index (mặc định món cuối), trả về món đó.
         index = self._normalize_index(index)
         value = self._data[index]
+
         for j in range(index, self._size - 1):
             self._data[j] = self._data[j + 1]
             self.moves += 1
+
+        self._size -= 1
+        self._data[self._size] = None
+
         return value
 
     def remove(self, value):
-        # Xóa lần xuất hiện đầu tiên của value; không có thì báo ValueError("không tìm thấy món").
-        for j in range(self._size):
+        j = 0
+
+        while j < self._size:
             self.checks += 1
+
             if self._data[j] == value:
                 self.pop(j)
+                return
 
+            j += 1
 
-if __name__ == "__main__":
-    basket = Basket(["Phở bò", "Trà đá", "Bánh mì", "Trà đá", "Chè"])
-    print("Lấy món cuối:", basket.pop(), "| giỏ:", basket.items())
-    print("Lấy món đầu:", basket.pop(0), "| giỏ:", basket.items())
-    basket.remove("Trà đá")
-    print("Bỏ một Trà đá:", basket.items(), "| số món:", len(basket))
-    try:
-        basket.remove("Cơm tấm")
-    except ValueError as error:
-        print("Bỏ Cơm tấm:", error)
+        raise ValueError("không tìm thấy món")
+
+basket = Basket(["Phở bò", "Trà đá", "Bánh mì", "Trà đá", "Chè"])
+
+print("Lấy món cuối:", basket.pop(), "| giỏ:", basket.items())
+print("Lấy món đầu:", basket.pop(0), "| giỏ:", basket.items())
+
+basket.remove("Trà đá")
+print("Bỏ một Trà đá:", basket.items(), "| số món:", len(basket))
+
+try:
+    basket.remove("Cơm tấm")
+except ValueError as error:
+    print("Bỏ Cơm tấm:", error)
